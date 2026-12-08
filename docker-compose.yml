@@ -1,0 +1,28 @@
+services:
+  chatbot:
+    build:
+      context: ./chatbot
+      dockerfile: Dockerfile
+    container_name: local-chatbot
+    stdin_open: true
+    tty: true
+    depends_on:
+      llm-server:
+        condition: service_healthy
+    networks:
+      - chatbot-network
+
+  llm-server:
+    build:
+      context: ./llm-server
+      dockerfile: Dockerfile
+    container_name: local-llm-server
+    volumes:
+      - ./models:/models:ro
+    networks:
+      - chatbot-network
+
+networks:
+  chatbot-network:
+    driver: bridge
+    internal: true
